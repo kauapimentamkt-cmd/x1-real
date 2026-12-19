@@ -119,7 +119,7 @@ async function enter(kind){
 
 /* ---------- HUD + loop ---------- */
 function hud(){$('#hp').style.width=G.hp+'%';$('#hpn').textContent=G.hp;$('#php').style.width=G.php+'%';$('#pn').textContent=G.solo?'Treino':G.peerName||'Rival';
-  $('#sc').textContent=G.solo?`${G.hits} acertos`:`${G.pd} x ${G.d}`;$('#ebar').hidden=G.solo;$('#am').textContent=G.reloading?'···':G.ammo;
+  $('#sc').textContent=G.solo?`${G.hits} acerto${G.hits===1?"":"s"}`:`${G.pd} x ${G.d}`;$('#ebar').hidden=G.solo;$('#am').textContent=G.reloading?'···':G.ammo;
   const b=$('#clip');if(b.children.length!==MAG)b.innerHTML='<i></i>'.repeat(MAG);[...b.children].forEach((e,i)=>e.className=i<MAG-G.ammo?'':'on');
   $('#rel').classList.toggle('need',G.ammo<4&&!G.reloading);$('#hud').classList.toggle('low',G.hp<=25);}
 let prev=performance.now(),zs=1;
