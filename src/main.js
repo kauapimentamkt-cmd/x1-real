@@ -23,14 +23,16 @@ async function camera(){
   vid.srcObject=s;await vid.play();
 }
 const camErr=e=>({NotAllowedError:'A câmera foi bloqueada. Libere a câmera pra este site nas configurações do navegador e tente de novo.',NotFoundError:'Não achei nenhuma câmera neste aparelho.',NoApi:'Este navegador não abre a câmera. Abra o link no Safari ou no Chrome.',NotReadableError:'Outro app está usando a câmera. Feche ele e tente de novo.'}[e.name]||'Não consegui abrir a câmera. Abra o link no Safari ou no Chrome e tente de novo.');
-function onBoxes(b){busy=false;boxes=b;boxAt=performance.now();
+const dbg={on:Q.get('debug'),where:'worker',n:0};
+function onBoxes(b,er){busy=false;dbg.n++;if(er)console.warn(String(er));if(dbg.on)$('#dbg').textContent=`${dbg.where} #${dbg.n} ${Math.round(performance.now()-busyAt)}ms `+(er?String(er).slice(0,200):JSON.stringify(b.map(q=>[q.x,q.y,q.w,q.h,q.s].map(v=>+v.toFixed(2)))));boxes=b;boxAt=performance.now();
   if(pending&&frameId>=pending.frame){const p=pending;pending=null;const z=zone();if(z)landed(z,p.round);}}
 async function loadAI(){
+  if(Q.get('debug')==='alvo'){detReady=true;detect=()=>setTimeout(()=>onBoxes([{x:.35,y:.3,w:.3,h:.7,s:1}]),60);$('#ai').textContent='Alvo de teste';return;} // fixed target, for testing matches without a camera
   const ok=f=>{detect=f;detReady=true;$('#ai').textContent='Mira inteligente pronta';$('#ai').className='ok';};
-  const main=async()=>{try{const d=await makeDetector(BASE);ok(img=>setTimeout(()=>{let r=[];try{r=d(img);}catch{}onBoxes(r);}));}
-    catch(e){console.error(e);$('#ai').textContent='A mira não carregou. Toque aqui pra tentar de novo.';$('#ai').className='bad';$('#ai').onclick=()=>{$('#ai').onclick=null;$('#ai').className='';$('#ai').textContent='Carregando a mira…';loadAI();};}};
+  const main=async()=>{try{const d=await makeDetector(BASE);d(new ImageData(64,64));ok(img=>setTimeout(()=>{let r=[],er;try{r=d(img);}catch(x){er=x;}onBoxes(r,er);}));dbg.where='página';}
+    catch(e){console.error(e);if(dbg.on)$('#dbg').textContent=String(e).slice(0,300);$('#ai').textContent='A mira não carregou. Toque aqui pra tentar de novo.';$('#ai').className='bad';$('#ai').onclick=()=>{$('#ai').onclick=null;$('#ai').className='';$('#ai').textContent='Carregando a mira…';loadAI();};}};
   try{const w=new Worker('worker.js');let done=false;const fb=()=>{if(!done){done=true;w.terminate();main();}};
-    w.onerror=fb;w.onmessage=e=>{const m=e.data;if(m.fail){console.warn(m.fail);fb();}else if(m.ready){done=true;ok(img=>w.postMessage({id:frameId,img},[img.data.buffer]));}else onBoxes(m.boxes);};
+    w.onerror=fb;w.onmessage=e=>{const m=e.data;if(m.fail){console.warn(m.fail);fb();}else if(m.ready){done=true;ok(img=>w.postMessage({id:frameId,img},[img.data.buffer]));}else onBoxes(m.boxes,m.err);};
     w.postMessage({init:BASE});}catch{main();}
 }
 const zoom=()=>G.aim&&!G.reloading?1.8:1;

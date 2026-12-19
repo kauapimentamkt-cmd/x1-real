@@ -9,3 +9,5 @@ Jogar: https://kauapimentamkt-cmd.github.io/x1-real/
 - Pra recompilar: `npm install && npm run build`
 
 `teste.jpg` é uma foto da NASA (domínio público), usada só no modo de teste (`?sim=1`).
+
+`reserva.tflite`: SSD MobileNet V2 do projeto google-coral/test_data, usado se o modelo principal (EfficientDet-Lite0, do Google) não baixar.
