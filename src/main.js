@@ -98,7 +98,7 @@ function onMsg(m){
   else if(m.t==='again'&&G.host&&G.mode==='end')hostStart();
 }
 function hostStart(){if(!G.peer)return;startMatch(Date.now(),G.to);net.send('st',state(),true);}
-function lobby(){const on=G.peerAt&&performance.now()-G.peerAt<9000;G.mode='lobby';show('lobby');$('#code').textContent=G.room;$('#p1').textContent=G.name;
+function lobby(){if(dbg.on&&net)$('#dbg').textContent=net.info();const on=G.peerAt&&performance.now()-G.peerAt<9000;G.mode='lobby';show('lobby');$('#code').textContent=G.room;$('#p1').textContent=G.name;
   $('#p2').textContent=on?G.peerName:'Esperando seu amigo…';$('#p2').className=on?'':'wait';$('#go').hidden=!G.host;$('#best').hidden=!G.host;$('#go').disabled=!on||!detReady;
   $('#hint').textContent=!net?.up()?'Conectando…':!G.host?(on?'O dono da sala vai começar.':'Procurando a sala…'):!on?'Mande o link pro seu amigo.':!detReady?'Carregando a mira…':'Tudo pronto!';$('#inv').hidden=!G.host||!!on;}
 function leave(){net?.send('bye');const n=net;net=null;setTimeout(()=>n?.close(),300);Object.assign(G,{mode:'home',peer:null,peerAt:0,peerName:'',m:0,d:0,pd:0,phase:'idle',solo:false,host:false});show('home');history.replaceState(null,'',location.pathname+(SIM?'?sim='+SIM:''));}

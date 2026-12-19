@@ -1,6 +1,6 @@
 import mqtt from 'mqtt';
 const local=/^(localhost|127\.)/.test(location.hostname);
-const URLS=local?['ws://localhost:9001']:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const URLS=local?['ws://localhost:9001']:['wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 // The same message goes through every relay; receivers drop repeats.
 export class Net{
   constructor(room,me,onMsg,onStatus){
@@ -13,6 +13,7 @@ export class Net{
         this.seen.add(m.k); if(this.seen.size>600)this.seen=new Set([...this.seen].slice(-200)); onMsg(m);});
       return c;});
   }
+  info(){return this.cs.map((c,i)=>URLS[i].split('/')[2]+'='+(c.connected?'ok':'nao')).join(' ');}
   up(){return this.cs.some(c=>c.connected);}
   send(type,d={},sure=false){const s=JSON.stringify({...d,t:type,from:this.me,k:this.tag+(this.n++)});
     for(const c of this.cs)if(c.connected||sure)c.publish(this.topic,s,{qos:sure?1:0});}
