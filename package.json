@@ -1,0 +1,10 @@
+{
+  "name": "x1-real", "private": true,
+  "scripts": { "build": "bash build-site.sh" },
+  "dependencies": {
+    "three": "0.187.0",
+    "mqtt": "5.18.0",
+    "@mediapipe/tasks-vision": "1.5.0",
+    "esbuild": "0.28.2"
+  }
+}
